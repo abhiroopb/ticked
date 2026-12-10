@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lists never go to a cloud backup. A phone-to-phone transfer may carry them. Backups are files the owner exports. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="ticked.json" />
+    </device-transfer>
+</data-extraction-rules>

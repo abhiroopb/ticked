@@ -1,0 +1,45 @@
+# Ticked
+
+A small checklist app for Android, for the lists you run again and again: a trip, a weekend away, a go-bag. Start one when you need it, tick things off, and finish. The list resets for next time and the run goes into a short history.
+
+<p>
+  <img src="docs/screenshots/home.png" width="30%" alt="Home: the emergency button, the sample lists and recent runs">
+  <img src="docs/screenshots/run.png" width="30%" alt="A weekend-away run part way through">
+  <img src="docs/screenshots/emergency.png" width="30%" alt="The emergency list: big numbered steps on black">
+</p>
+
+## Download
+
+- **APK:** [ticked.apk](https://github.com/abhiroopb/ticked/releases/latest/download/ticked.apk) from the [latest release](https://github.com/abhiroopb/ticked/releases/latest). Android 10 or later.
+- **Updates with [Obtainium](https://github.com/ImranR98/Obtainium):** tap Add App, paste `https://github.com/abhiroopb/ticked`, and tap Add. Obtainium shows an update when a new release is out.
+- **Signing certificate (SHA-256):** `CA:65:C2:61:8D:B0:BF:E3:13:C9:D1:21:9F:DB:D3:96:A2:0C:E8:21:EC:66:CB:C4:8F:2E:89:1B:FB:D9:C8:F3`. Obtainium and `apksigner verify --print-certs` show the same value.
+
+## What it does
+
+- **Runs.** Start a list with an optional name and date. Ticked items sink to the bottom of their group, and you get a small celebration when everything is done. Finishing files the run under "Done lately" and resets the list.
+- **Emergency list.** Mark one list as the emergency list. It gets a big button on the home screen and a launcher shortcut (long-press the icon). Its run screen uses big numbered steps on black, and the steps never move.
+- **Editing.** Add groups and items, attach a note or link to an item, drag to reorder, and pick an icon and colour for each list. Deletes can be undone.
+- **Offline.** No account, no ads, and no network permission. Everything stays on the phone in one file.
+- **Backup.** Back up to a JSON file and restore it from the menu on the home screen. Phone-to-phone transfer by cable is allowed, and cloud backup is off.
+
+The app starts empty. Tap **Try the sample lists** to load three made-up lists (a go-bag, a weekend away and a beach day), restore a backup, or write your own.
+
+## Privacy
+
+Ticked has no internet permission, so nothing you write leaves the phone unless you save a backup file yourself. Android cloud backup is turned off for the app.
+
+## Build
+
+Needs JDK 17 and the Android SDK (platform 36).
+
+```
+./gradlew testDebugUnitTest assembleDebug
+```
+
+Release builds are signed when `TICKED_KEYSTORE`, `TICKED_KEYSTORE_PASSWORD` and `TICKED_KEY_ALIAS` are set, and fall back to the debug key otherwise. Add `-PidSuffix=.sample` to a debug build to install a second copy beside the real one.
+
+Built with Kotlin, Jetpack Compose and Material 3 Expressive.
+
+## Licence
+
+MIT. The Bricolage Grotesque font is under the SIL Open Font License (see `FONT-LICENSE.txt`).

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="evacuate"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_evac"
+        android:shortcutShortLabel="@string/shortcut_evac_short"
+        android:shortcutLongLabel="@string/shortcut_evac_long">
+        <intent
+            android:action="app.ticked.EMERGENCY"
+            android:targetPackage="app.ticked"
+            android:targetClass="app.ticked.MainActivity" />
+    </shortcut>
+</shortcuts>
