@@ -19,14 +19,14 @@ A small checklist app for Android, for the lists you run again and again: a trip
 - **Runs.** Start a list with an optional name and date. Ticked items sink to the bottom of their group, and you get a small celebration when everything is done. Finishing files the run under "Done lately" and resets the list.
 - **Emergency list.** Mark one list as the emergency list. It gets a big button on the home screen and a launcher shortcut (long-press the icon). Its run screen uses big numbered steps on black, and the steps never move.
 - **Editing.** Add groups and items, attach a note or link to an item, drag to reorder, and pick an icon and colour for each list. Deletes can be undone.
-- **Offline.** No account, no ads, and no network permission. Everything stays on the phone in one file.
-- **Backup.** Back up to a JSON file and restore it from the menu on the home screen. Phone-to-phone transfer by cable is allowed, and cloud backup is off.
+- **Offline.** No account and no ads. Everything stays on the phone in one file, and the app works with no connection.
+- **Backup.** Back up to a JSON file and restore it from the menu on the home screen. In the release APK you can also turn on **Dropbox backup**, which saves a copy to your own Dropbox a couple of minutes after each change. Phone-to-phone transfer by cable is allowed, and Android cloud backup is off.
 
 The app starts empty. Tap **Try the sample lists** to load three made-up lists (a go-bag, a weekend away and a beach day), restore a backup, or write your own.
 
 ## Privacy
 
-Ticked has no internet permission, so nothing you write leaves the phone unless you save a backup file yourself. Android cloud backup is turned off for the app.
+Nothing you write leaves the phone unless you save a backup file yourself or turn on Dropbox backup. The app uses the network only for Dropbox backup, and only after you connect it. Dropbox backup goes to your own Dropbox, in `Apps/Ticked Backup`, and the app can see only that folder. The sign-in stays encrypted on the phone and is never part of a backup. Turning it off forgets the sign-in. Builds made from this source have no Dropbox option unless you supply your own Dropbox app key as `TICKED_DROPBOX_APP_KEY`. Android cloud backup is turned off for the app.
 
 ## Build
 

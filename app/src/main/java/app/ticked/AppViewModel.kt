@@ -1,9 +1,12 @@
 package app.ticked
 
 import android.app.Application
+import android.content.SharedPreferences
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.ticked.backup.BackupWorker
+import app.ticked.backup.DropboxBackup
 import app.ticked.data.AppData
 import app.ticked.data.Checklist
 import app.ticked.data.Codec
@@ -33,6 +36,18 @@ sealed interface Screen {
     data object History : Screen
 }
 
+/** What the Dropbox backup dialog shows. */
+data class DropboxStatus(
+    val connected: Boolean = false,
+    val started: Boolean = false,
+    val lastAt: Long = 0L,
+    val lastError: String? = null,
+    /** True when the last error is one the background job retries by itself. */
+    val retrying: Boolean = false,
+    val needsReconnect: Boolean = false,
+    val paused: Boolean = false,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -53,14 +68,33 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private var pendingEmergency = false
 
+    /** False in builds with no Dropbox app key: the menu then has no Dropbox option. */
+    val dropboxAvailable = DropboxBackup.isConfigured()
+    private val _dropbox = MutableStateFlow(readDropbox())
+    val dropbox: StateFlow<DropboxStatus> = _dropbox.asStateFlow()
+    // Held in a field: SharedPreferences keeps listeners only weakly.
+    private val dropboxListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> _dropbox.value = readDropbox() }
+
     init {
         viewModelScope.launch {
-            val got = withContext(Dispatchers.IO) { store.load() }
+            val app = getApplication<Application>()
+            val got = withContext(Dispatchers.IO) {
+                store.load().also {
+                    // A fresh start must never overwrite the good Dropbox copy the person will restore from.
+                    if (it.setAside != null && dropboxAvailable) DropboxBackup.setPaused(app, true)
+                }
+            }
             _data.value = got.data
             _loaded.value = true
             if (got.setAside != null) _message.value = "Your saved lists could not be read, so Ticked started fresh. Restore a backup to bring them back."
+            else if (dropboxAvailable && DropboxBackup.needsReconnect(app)) _message.value = "Dropbox backup stopped. Open the menu, then Dropbox backup, to connect again."
             if (pendingEmergency) openEmergency()
         }
+        if (dropboxAvailable) DropboxBackup.prefs(app).registerOnSharedPreferenceChangeListener(dropboxListener)
+    }
+
+    override fun onCleared() {
+        if (dropboxAvailable) DropboxBackup.prefs(getApplication()).unregisterOnSharedPreferenceChangeListener(dropboxListener)
     }
 
     private fun change(f: (AppData) -> AppData) {
@@ -69,7 +103,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val snapshot = after ?: return
         // Saves run on a process-wide queue, so they finish even if this screen's view model is cleared, and two view
         // models (the Evacuate shortcut restarts the task) never write the same file at once.
-        saveScope.launch { store.save(snapshot) }
+        val app = getApplication<Application>()
+        saveScope.launch {
+            store.save(snapshot)
+            // After the save, so the upload reads the new file. Does nothing unless Dropbox backup is connected.
+            if (dropboxAvailable) BackupWorker.schedule(app)
+        }
     }
 
     fun consumeMessage() { _message.value = null }
@@ -182,9 +221,69 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun replaceWith(d: AppData) {
         saveScope.launch { runCatching { store.keepBeforeRestore() } }
+        // A restore brings back real lists, so automatic Dropbox backups can carry on.
+        if (dropboxAvailable) DropboxBackup.setPaused(getApplication(), false)
         change { d }
         home()
         _message.value = "Restored ${d.lists.size} lists."
+    }
+
+    // ---- Dropbox backup ----
+
+    private fun readDropbox(): DropboxStatus {
+        val app = getApplication<Application>()
+        if (!DropboxBackup.isConfigured()) return DropboxStatus()
+        val p = DropboxBackup.prefs(app)
+        return DropboxStatus(
+            connected = DropboxBackup.isConnected(app),
+            started = DropboxBackup.hasStartedAuth(app),
+            lastAt = p.getLong(DropboxBackup.KEY_LAST_AT, 0L),
+            lastError = p.getString(DropboxBackup.KEY_LAST_ERROR, null),
+            retrying = p.getBoolean(DropboxBackup.KEY_ERROR_RETRYING, false),
+            needsReconnect = DropboxBackup.needsReconnect(app),
+            paused = DropboxBackup.isPaused(app),
+        )
+    }
+
+    /** The dropbox.com page to open; the code it shows goes to [connectDropbox]. */
+    fun dropboxAuthUrl(): String = DropboxBackup.startAuth(getApplication()).also { _dropbox.value = readDropbox() }
+
+    /** Calls [onDone] with null on success, or with what to tell the person; the dialog stays open until then. */
+    fun connectDropbox(code: String, onDone: (String?) -> Unit) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { DropboxBackup.finishAuth(app, code) } }
+            _dropbox.value = readDropbox()
+            val err = r.exceptionOrNull()
+            if (err == null) {
+                BackupWorker.schedule(app, delayMinutes = 0)
+                _message.value = if (DropboxBackup.isPaused(app)) "Dropbox connected. Restore a backup or tap Back up now to start backups."
+                else "Dropbox connected. Your first backup goes up now."
+            }
+            onDone(
+                when {
+                    err == null -> null
+                    (err as? DropboxBackup.CallFailed)?.status == 400 -> "Dropbox didn't accept that code. Tap Open Dropbox, tap Allow again and paste the new code."
+                    (err as? DropboxBackup.CallFailed)?.status == null && err is java.io.IOException -> "No connection. Check you're online and tap Connect again."
+                    else -> "That didn't work (${err.message ?: "unknown error"}). Tap Connect again."
+                },
+            )
+        }
+    }
+
+    fun backupNow() {
+        BackupWorker.schedule(getApplication(), delayMinutes = 0, manual = true)
+        _message.value = "Backing up to Dropbox."
+    }
+
+    fun disconnectDropbox() {
+        val app = getApplication<Application>()
+        BackupWorker.cancel(app)
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { DropboxBackup.disconnect(app) }
+            _dropbox.value = readDropbox()
+            _message.value = "Dropbox disconnected. Backups already there stay."
+        }
     }
 
     companion object {

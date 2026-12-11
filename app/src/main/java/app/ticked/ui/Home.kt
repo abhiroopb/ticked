@@ -77,6 +77,7 @@ fun HomeScreen(data: AppData, loaded: Boolean, vm: AppViewModel, backup: BackupA
     var starting by remember { mutableStateOf<Checklist?>(null) }
     var creating by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    var dropbox by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val haptics = rememberHaptics()
     val emergency = data.emergencyList()
     val others = data.lists.filter { it.id != emergency?.id }
@@ -111,6 +112,9 @@ fun HomeScreen(data: AppData, loaded: Boolean, vm: AppViewModel, backup: BackupA
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("Back up to a file") }, enabled = loaded, onClick = { menu = false; backup.export() })
                             DropdownMenuItem(text = { Text("Restore from a file") }, enabled = loaded, onClick = { menu = false; backup.import() })
+                            if (vm.dropboxAvailable) {
+                                DropdownMenuItem(text = { Text("Dropbox backup") }, enabled = loaded, onClick = { menu = false; dropbox = true })
+                            }
                             if (emergency != null) {
                                 DropdownMenuItem(text = { Text("Edit the emergency list") }, onClick = { menu = false; vm.open(Screen.Edit(emergency.id)) })
                             }
@@ -158,6 +162,7 @@ fun HomeScreen(data: AppData, loaded: Boolean, vm: AppViewModel, backup: BackupA
         }
     }
 
+    if (dropbox) DropboxDialog(vm) { dropbox = false }
     starting?.let { list ->
         StartRunSheet(list, onDismiss = { starting = null }) { name, date ->
             starting = null

@@ -12,8 +12,13 @@ android {
         applicationId = "app.ticked"
         minSdk = 29
         targetSdk = 36
-        versionCode = 10000
-        versionName = "1.0.0"
+        versionCode = 10100
+        versionName = "1.1.0"
+        // Optional Dropbox backup: the app key of a Dropbox "App folder" app, read at build time. It is a public id
+        // (PKCE needs no secret), but builds from this source carry none, so they show no Dropbox option.
+        val dropboxKey = (System.getenv("TICKED_DROPBOX_APP_KEY") ?: "").trim()
+        if (!dropboxKey.matches(Regex("[a-z0-9]*"))) throw GradleException("TICKED_DROPBOX_APP_KEY looks wrong")
+        buildConfigField("String", "DROPBOX_APP_KEY", "\"$dropboxKey\"")
     }
 
     // The published release is signed with a key that never enters the repo: its path and password come from the
@@ -56,6 +61,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     dependenciesInfo {
         includeInApk = false
@@ -77,6 +83,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.1")
     implementation("sh.calvin.reorderable:reorderable:2.5.1")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
