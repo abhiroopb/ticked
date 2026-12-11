@@ -42,13 +42,16 @@ Built with Kotlin, Jetpack Compose and Material 3 Expressive.
 
 ## iPhone and iPad
 
-The `ios/` folder holds a SwiftUI version of Ticked for iPhone and iPad. It is source only: there is no App Store or TestFlight build, so build it yourself with Xcode. It does everything the Android app does except Dropbox backup, and it uses the same backup file, so a backup moves between the two. The emergency list's shortcut is a Home Screen quick action (long-press the icon).
+The `ios/` folder holds a SwiftUI version of Ticked for iPhone and iPad. It is source only: there is no App Store or TestFlight build, so build it yourself with Xcode. It does everything the Android app does, Dropbox backup included, and it uses the same backup file, so a backup moves between the two. Dropbox backup on iOS signs in with a code you copy from Dropbox, keeps the sign-in in the Keychain on that device only, and uploads a couple of minutes after a change or as soon as Ticked leaves the screen. iOS gives apps little time in the background, so a change made just before you close Ticked may wait until it next opens. The emergency list's shortcut is a Home Screen quick action (long-press the icon).
 
 <p>
   <img src="docs/screenshots/ios/iphone-home.png" width="23%" alt="iPhone: home with the sample lists">
   <img src="docs/screenshots/ios/iphone-run.png" width="23%" alt="iPhone: a weekend-away run part way through">
   <img src="docs/screenshots/ios/iphone-emergency.png" width="23%" alt="iPhone: the emergency list on black">
   <img src="docs/screenshots/ios/iphone-edit.png" width="23%" alt="iPhone: editing a list">
+</p>
+<p>
+  <img src="docs/screenshots/ios/iphone-dropbox.png" width="23%" alt="iPhone: connecting Dropbox backup">
 </p>
 <p>
   <img src="docs/screenshots/ios/ipad-run.png" width="60%" alt="iPad: the lists on the left and a run on the right">
@@ -61,6 +64,7 @@ The screenshots come from made-up sample lists.
 1. On a Mac, install Xcode 26 (from the Mac App Store). The app runs on iOS 17 or later.
 2. Open `ios/Ticked.xcodeproj`, pick an iPhone or iPad simulator, and press Run. The simulator needs no Apple account.
 3. To try the screens with sample lists, add `-sampleData` under Product > Scheme > Edit Scheme > Run > Arguments. Sample data is never saved.
+4. For Dropbox backup, make your own app in the [Dropbox App Console](https://www.dropbox.com/developers/apps) with App folder access and the `files.metadata.read` and `files.content.write` permissions, then set `TICKED_DROPBOX_APP_KEY` to its app key in the Ticked target's Build Settings (or in `ios/project.yml`, then run `xcodegen generate`). Builds without a key have no Dropbox option.
 
 To run it on your own iPhone or iPad, sign in with any Apple ID under Xcode > Settings > Accounts, then pick your team under the Ticked target's Signing & Capabilities and change the bundle identifier to one of your own. With a free Apple ID the app stops opening after 7 days until you build it again.
 
