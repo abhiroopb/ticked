@@ -46,7 +46,7 @@ struct StartRunSheet: View {
 struct ListDetailsSheet: View {
     let list: Checklist?
     let hasEmergency: Bool
-    let onSave: (String, String, Int, ListStyle) -> Void
+    let onSave: (String, String, Int, TickedKit.ListStyle) -> Void
     let onDelete: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -56,7 +56,7 @@ struct ListDetailsSheet: View {
     @State private var emergency: Bool
     @State private var confirmDelete = false
 
-    init(list: Checklist?, hasEmergency: Bool, onSave: @escaping (String, String, Int, ListStyle) -> Void,
+    init(list: Checklist?, hasEmergency: Bool, onSave: @escaping (String, String, Int, TickedKit.ListStyle) -> Void,
          onDelete: @escaping () -> Void) {
         self.list = list
         self.hasEmergency = hasEmergency
