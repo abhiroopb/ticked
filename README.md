@@ -1,6 +1,6 @@
 # Ticked
 
-A small checklist app for Android, for the lists you run again and again: a trip, a weekend away, a go-bag. Start one when you need it, tick things off, and finish. The list resets for next time and the run goes into a short history.
+A small checklist app for Android, for the lists you run again and again: a trip, a weekend away, a go-bag. Start one when you need it, tick things off, and finish. The list resets for next time and the run goes into a short history. An iPhone and iPad version is in `ios/` for anyone who wants to build it.
 
 <p>
   <img src="docs/screenshots/home.png" width="30%" alt="Home: the emergency button, the sample lists and recent runs">
@@ -39,6 +39,32 @@ Needs JDK 17 and the Android SDK (platform 36).
 Release builds are signed when `TICKED_KEYSTORE`, `TICKED_KEYSTORE_PASSWORD` and `TICKED_KEY_ALIAS` are set, and fall back to the debug key otherwise. Add `-PidSuffix=.sample` to a debug build to install a second copy beside the real one.
 
 Built with Kotlin, Jetpack Compose and Material 3 Expressive.
+
+## iPhone and iPad
+
+The `ios/` folder holds a SwiftUI version of Ticked for iPhone and iPad. It is source only: there is no App Store or TestFlight build, so build it yourself with Xcode. It does everything the Android app does, with the same backup file, so a backup moves between the two. The emergency list's shortcut is a Home Screen quick action (long-press the icon).
+
+<p>
+  <img src="docs/screenshots/ios/iphone-home.png" width="23%" alt="iPhone: home with the sample lists">
+  <img src="docs/screenshots/ios/iphone-run.png" width="23%" alt="iPhone: a weekend-away run part way through">
+  <img src="docs/screenshots/ios/iphone-emergency.png" width="23%" alt="iPhone: the emergency list on black">
+  <img src="docs/screenshots/ios/iphone-edit.png" width="23%" alt="iPhone: editing a list">
+</p>
+<p>
+  <img src="docs/screenshots/ios/ipad-run.png" width="60%" alt="iPad: the lists on the left and a run on the right">
+</p>
+
+The screenshots come from made-up sample lists.
+
+### Build it yourself
+
+1. On a Mac, install Xcode 26 (from the Mac App Store). The app runs on iOS 17 or later.
+2. Open `ios/Ticked.xcodeproj`, pick an iPhone or iPad simulator, and press Run. The simulator needs no Apple account.
+3. To try the screens with sample lists, add `-sampleData` under Product > Scheme > Edit Scheme > Run > Arguments. Sample data is never saved.
+
+To run it on your own iPhone or iPad, sign in with any Apple ID under Xcode > Settings > Accounts, then pick your team under the Ticked target's Signing & Capabilities and change the bundle identifier to one of your own. With a free Apple ID the app stops opening after 7 days until you build it again.
+
+The project is generated from `ios/project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen). Edit that file and run `xcodegen generate` in `ios/`, rather than changing the project in Xcode. The lists, runs, backup format and every change to them live in the `ios/TickedKit` Swift package, which also builds and tests on Linux (`swift test` in `ios/TickedKit`). GitHub Actions builds the app and runs its tests on an iPhone and an iPad simulator on every change to `ios/`.
 
 ## Licence
 
