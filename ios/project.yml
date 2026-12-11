@@ -24,9 +24,20 @@ targets:
       - path: Ticked
     dependencies:
       - package: TickedKit
+    info:
+      path: Ticked/Info.plist
+      properties:
+        # Empty unless you set TICKED_DROPBOX_APP_KEY below: builds with no key have no Dropbox option.
+        TickedDropboxAppKey: $(TICKED_DROPBOX_APP_KEY)
+        # A Dropbox backup that could not go up is retried when iOS next gives Ticked background time.
+        BGTaskSchedulerPermittedIdentifiers: [app.ticked.dropbox-backup]
+        UIBackgroundModes: [fetch]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.ticked.ios
+        # Optional Dropbox backup: the app key of your own Dropbox "App folder" app (PKCE, no secret). Leave it empty
+        # for a build with no Dropbox option.
+        TICKED_DROPBOX_APP_KEY: ""
         PRODUCT_NAME: Ticked
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES

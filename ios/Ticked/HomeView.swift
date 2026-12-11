@@ -13,6 +13,7 @@ struct HomeView: View {
     @State private var creating = false
     @State private var exporting = false
     @State private var importing = false
+    @State private var showingDropbox = false
     @State private var backupDocument = BackupDocument(text: "")
     @State private var message: String?
 
@@ -73,6 +74,9 @@ struct HomeView: View {
                         exporting = true
                     }
                     Button("Restore from a file", systemImage: "square.and.arrow.down") { importing = true }
+                    if model.dropbox.available {
+                        Button("Dropbox backup", systemImage: "externaldrive.badge.icloud") { showingDropbox = true }
+                    }
                     if let emergency = model.data.emergencyList() {
                         Button("Edit the emergency list", systemImage: "flame") { open(.edit(emergency.id)) }
                     }
@@ -106,6 +110,12 @@ struct HomeView: View {
                 creating = false
                 open(.edit(list.id))
             } onDelete: {}
+        }
+        .sheet(isPresented: $showingDropbox) {
+            DropboxSheet(backup: model.dropbox) { line in
+                showingDropbox = false
+                if let line { message = line }
+            }
         }
         .fileExporter(
             isPresented: $exporting, document: backupDocument, contentType: .json,

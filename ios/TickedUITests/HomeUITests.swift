@@ -39,4 +39,31 @@ final class HomeUITests: XCTestCase {
         XCTAssertEqual("Ticked", app.buttons["Pyjamas"].value as? String)
         XCTAssertNotEqual(before, finish.label)
     }
+
+    /// CI builds carry no Dropbox app key, so the menu has no Dropbox option.
+    func testNoDropboxOptionWithoutAnAppKey() {
+        let app = launch()
+        let more = app.buttons["More"]
+        XCTAssertTrue(more.waitForExistence(timeout: 20))
+        more.tap()
+        XCTAssertTrue(app.buttons["Restore from a file"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Dropbox backup"].exists)
+    }
+
+    /// The preview build shows the two-step sign-in; Connect waits for Open Dropbox and a code.
+    func testDropboxSheetWalksThroughSignIn() {
+        let app = launch(["-dropboxPreview"])
+        let more = app.buttons["More"]
+        XCTAssertTrue(more.waitForExistence(timeout: 20))
+        more.tap()
+        let item = app.buttons["Dropbox backup"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.tap()
+        XCTAssertTrue(app.buttons["Open Dropbox"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Connect"].isEnabled)
+        app.buttons["Open Dropbox"].tap()
+        XCTAssertTrue(app.staticTexts["This is a preview build with no Dropbox app key."].waitForExistence(timeout: 5))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+    }
 }

@@ -19,6 +19,8 @@
 		A902FA85C688DE4C1BF58C0B /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 859EDAEF63D4A6E1BDBD9240 /* ScreenshotTests.swift */; };
 		C05C628D3E22191D74A6185A /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C7AD37D4E880B7FAD4B52E /* Sheets.swift */; };
 		D90F754F4E9205AA6ABEB13E /* TickedApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F391CDDA9C7CC6ECE51C6EBF /* TickedApp.swift */; };
+		DA0A02562CBF3AC2C676F678 /* DropboxBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B09FAC5EA3B78F3447F695 /* DropboxBackup.swift */; };
+		F52D3716D2BC7A95B252EC26 /* DropboxSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8861B4AC8BDEC12FB6DC4E /* DropboxSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -35,13 +37,16 @@
 		2D0A413993803339DC94E934 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		3665BC3CF83828FE79284B80 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		38C7AD37D4E880B7FAD4B52E /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
+		5AB2AFE8EB35266691D4D250 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6633116D6516CC30F5A4E673 /* TickedUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TickedUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		762E76BBEA1CBBCB6EE653D6 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		859EDAEF63D4A6E1BDBD9240 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		8706B1DC36A3448AD64F1A49 /* EditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditView.swift; sourceTree = "<group>"; };
 		953F57085DEBE7CBD0286700 /* RunView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunView.swift; sourceTree = "<group>"; };
 		97E842323D9C9C142E64D469 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		9A8861B4AC8BDEC12FB6DC4E /* DropboxSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropboxSheet.swift; sourceTree = "<group>"; };
 		9B5CE22AFAB8977B0F357EF1 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		B2B09FAC5EA3B78F3447F695 /* DropboxBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropboxBackup.swift; sourceTree = "<group>"; };
 		CE862BD8E0E72096DED79B5A /* Ticked.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Ticked.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D533D2867EBF8B642EC0F530 /* TickedKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TickedKit; path = TickedKit; sourceTree = SOURCE_ROOT; };
 		DFD4C1789057DBD99BE55D75 /* HomeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeUITests.swift; sourceTree = "<group>"; };
@@ -64,9 +69,12 @@
 			isa = PBXGroup;
 			children = (
 				97E842323D9C9C142E64D469 /* AppModel.swift */,
+				B2B09FAC5EA3B78F3447F695 /* DropboxBackup.swift */,
+				9A8861B4AC8BDEC12FB6DC4E /* DropboxSheet.swift */,
 				8706B1DC36A3448AD64F1A49 /* EditView.swift */,
 				3665BC3CF83828FE79284B80 /* HistoryView.swift */,
 				9B5CE22AFAB8977B0F357EF1 /* HomeView.swift */,
+				5AB2AFE8EB35266691D4D250 /* Info.plist */,
 				762E76BBEA1CBBCB6EE653D6 /* RootView.swift */,
 				953F57085DEBE7CBD0286700 /* RunView.swift */,
 				38C7AD37D4E880B7FAD4B52E /* Sheets.swift */,
@@ -197,6 +205,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				80BE326F15888D6D01D7C67B /* AppModel.swift in Sources */,
+				DA0A02562CBF3AC2C676F678 /* DropboxBackup.swift in Sources */,
+				F52D3716D2BC7A95B252EC26 /* DropboxSheet.swift in Sources */,
 				60633D9F9B9A630B0B206AD5 /* EditView.swift in Sources */,
 				081FB158EB7B1B5C7D726297 /* HistoryView.swift in Sources */,
 				5980EE78EEC3E9FB9319A20B /* HomeView.swift in Sources */,
@@ -396,6 +406,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Ticked/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Ticked;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -409,6 +420,7 @@
 				PRODUCT_NAME = Ticked;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				TICKED_DROPBOX_APP_KEY = "";
 			};
 			name = Debug;
 		};
@@ -419,6 +431,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Ticked/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Ticked;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -432,6 +445,7 @@
 				PRODUCT_NAME = Ticked;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				TICKED_DROPBOX_APP_KEY = "";
 			};
 			name = Release;
 		};
