@@ -24,6 +24,16 @@ enum Theme {
         return listColors[((i % n) + n) % n]
     }
 
+    /// Ink or white, whichever reads on list colour `i`.
+    static func onColor(_ i: Int) -> Color {
+        let n = listColorHex.count
+        let hex = listColorHex[((i % n) + n) % n]
+        let r = Double((hex >> 16) & 0xFF) / 255, g = Double((hex >> 8) & 0xFF) / 255, b = Double(hex & 0xFF) / 255
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5 ? ink : .white
+    }
+
+    private static let listColorHex: [UInt32] = [0xFF5B2E, 0x2D8CFF, 0x12A16B, 0xFF4F8B, 0xFFB800, 0x00A3A3, 0xE5322D]
+
     /// The icons a list can wear, by the key stored in the list, as SF Symbols.
     static let listIcons: [(key: String, symbol: String)] = [
         ("luggage", "suitcase.rolling.fill"),
