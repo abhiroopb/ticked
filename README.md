@@ -42,7 +42,7 @@ Built with Kotlin, Jetpack Compose and Material 3 Expressive.
 
 ## iPhone and iPad
 
-The `ios/` folder holds a SwiftUI version of Ticked for iPhone and iPad. It is source only: there is no App Store or TestFlight build, so build it yourself with Xcode. It does everything the Android app does, with the same backup file, so a backup moves between the two. The emergency list's shortcut is a Home Screen quick action (long-press the icon).
+The `ios/` folder holds a SwiftUI version of Ticked for iPhone and iPad. It is source only: there is no App Store or TestFlight build, so build it yourself with Xcode. It does everything the Android app does except Dropbox backup, and it uses the same backup file, so a backup moves between the two. The emergency list's shortcut is a Home Screen quick action (long-press the icon).
 
 <p>
   <img src="docs/screenshots/ios/iphone-home.png" width="23%" alt="iPhone: home with the sample lists">
