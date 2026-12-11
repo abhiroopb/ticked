@@ -9,12 +9,24 @@ final class ScreenshotTests: XCTestCase {
         guard let dir = env["SHOTS_DIR"], let prefix = env["SHOTS_PREFIX"], !dir.isEmpty else {
             throw XCTSkip("Screenshots are taken only when SHOTS_DIR and SHOTS_PREFIX are set.")
         }
-        let screens = prefix == "ipad" ? ["home", "run"] : ["home", "run", "emergency", "edit"]
+        let screens = prefix == "ipad" ? ["home", "run"] : ["home", "run", "emergency", "edit", "dropbox"]
         for screen in screens {
             let app = XCUIApplication()
-            app.launchArguments = ["-sampleData"] + (screen == "home" ? [] : ["-screen", screen])
+            switch screen {
+            case "home": app.launchArguments = ["-sampleData"]
+            case "dropbox": app.launchArguments = ["-sampleData", "-dropboxPreview"]
+            default: app.launchArguments = ["-sampleData", "-screen", screen]
+            }
             app.launch()
             switch screen {
+            case "dropbox":
+                let more = app.buttons["More"]
+                _ = more.waitForExistence(timeout: 20)
+                more.tap()
+                let item = app.buttons["Dropbox backup"]
+                _ = item.waitForExistence(timeout: 5)
+                item.tap()
+                _ = app.buttons["Open Dropbox"].waitForExistence(timeout: 10)
             case "run", "emergency":
                 _ = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Finish")).firstMatch
                     .waitForExistence(timeout: 20)

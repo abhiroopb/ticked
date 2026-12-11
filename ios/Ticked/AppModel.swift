@@ -13,20 +13,29 @@ final class AppModel {
     var setAsideNotice: String?
     /// A screen to open, set by the Evacuate quick action or a launch argument and cleared by the root view.
     var pendingRoute: Route?
+    /// The optional Dropbox backup. Sample data is never uploaded.
+    let dropbox: DropboxBackup
     private let store: Store?
 
     /// With `sampleData` the app shows made-up lists and never touches the saved file. README screenshots use it.
-    init(sampleData: Bool) {
+    /// `dropboxPreview` (UI tests) shows the Dropbox option with no app key and never reaches Dropbox.
+    init(sampleData: Bool, dropboxPreview: Bool = false) {
         if sampleData {
             store = nil
             data = Samples.screenshotData(now: millis())
+            dropbox = DropboxBackup(file: nil, preview: dropboxPreview)
         } else {
             let store = Store(file: AppModel.defaultFile())
             let loaded = store.load()
             self.store = store
             data = loaded.data
+            dropbox = DropboxBackup(file: store.file)
             if let aside = loaded.setAside {
                 setAsideNotice = "Your saved lists could not be read, so they were set aside as \(aside.lastPathComponent)."
+                // A fresh start must never overwrite the good Dropbox copy the person will restore from.
+                dropbox.setPaused(true)
+            } else if dropbox.available && dropbox.needsReconnect {
+                setAsideNotice = "Dropbox backup stopped. Open the More menu, then Dropbox backup, to connect again."
             }
         }
         updateQuickActions()
@@ -36,7 +45,7 @@ final class AppModel {
         let next = change(data)
         guard next != data else { return }
         data = next
-        try? store?.save(next)
+        if (try? store?.save(next)) != nil { dropbox.changed() }
         updateQuickActions()
     }
 
@@ -51,6 +60,9 @@ final class AppModel {
             try store?.keepBeforeRestore()
             data = restored
             try store?.save(restored)
+            // A restore brings back real lists, so automatic Dropbox backups can carry on.
+            dropbox.setPaused(false)
+            dropbox.changed()
             updateQuickActions()
             let n = restored.lists.count
             return n == 1 ? "Restored 1 list." : "Restored \(n) lists."
