@@ -22,16 +22,17 @@ defaults:
 
 jobs:
   kit:
-    name: TickedKit tests (Linux)
+    name: Logic package tests (Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      KIT: TickedKit
     steps:
       - uses: actions/checkout@v4
       - name: Swift version
         run: swift --version
       - name: swift test
-        working-directory: ios/TickedKit
-        run: swift test
+        run: cd "ios/$KIT" && swift test
 
   app:
     name: iPhone and iPad (simulator)
@@ -39,6 +40,8 @@ jobs:
     timeout-minutes: 45
     env:
       XCODEGEN_VERSION: "2.42.0"
+      APP: Ticked
+      KIT: TickedKit
     steps:
       - uses: actions/checkout@v4
 
@@ -56,15 +59,13 @@ jobs:
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
           XCODEGEN=$(find "$RUNNER_TEMP/xcodegen" -type f -name xcodegen -perm -u+x | head -1)
           (cd ios && "$XCODEGEN" generate)
-          if git ls-files --error-unmatch ios/Ticked.xcodeproj/project.pbxproj >/dev/null 2>&1; then
-            git diff --exit-code -- ios/Ticked.xcodeproj || { echo "::error::ios/Ticked.xcodeproj is out of date. Run xcodegen generate in ios/ and commit it."; exit 1; }
-          else
-            echo "::warning::ios/Ticked.xcodeproj is not committed yet."
-          fi
+          # The committed project must match project.yml.
+          git diff --exit-code -- ios || { echo "::error::The Xcode project is out of date. Run xcodegen generate in ios/ and commit it."; exit 1; }
+          NEW=$(git ls-files --others --exclude-standard -- ios)
+          if [ -n "$NEW" ]; then echo "::warning::Generated but not committed: $NEW"; fi
 
-      - name: TickedKit tests (macOS)
-        working-directory: ios/TickedKit
-        run: swift test 2>&1 | xcbeautify
+      - name: Logic package tests (macOS)
+        run: cd "ios/$KIT" && swift test 2>&1 | xcbeautify
 
       - name: Pick simulators
         run: |
@@ -102,39 +103,42 @@ jobs:
           EOF
           grep -E '^(IOS_VERSION|IPHONE_NAME|IPAD_NAME)=' "$GITHUB_ENV"
 
-      - name: Start the simulators booting
-        # They boot while the app builds, which saves a few minutes on each test step.
-        run: |
-          xcrun simctl boot "$IPHONE_ID" || true
-          xcrun simctl boot "$IPAD_ID" || true
-
       - name: Build for testing
         working-directory: ios
+        timeout-minutes: 15
+        # Slow-to-compile functions show up as warnings, so a type-checking stall is easy to find.
         run: |
-          xcodebuild build-for-testing -project Ticked.xcodeproj -scheme Ticked \
+          xcodebuild build-for-testing -project "$APP.xcodeproj" -scheme "$APP" \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$GITHUB_WORKSPACE/build/dd" \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | xcbeautify
+            CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-function-bodies=400 -Xfrontend -warn-long-expression-type-checking=400' \
+            2>&1 | xcbeautify
 
       - name: Test on iPhone, with screenshots
         working-directory: ios
+        timeout-minutes: 15
+        # One simulator at a time: the runner has 3 cores and 7 GB of memory.
         run: |
+          xcrun simctl boot "$IPHONE_ID" || true
           xcrun simctl bootstatus "$IPHONE_ID" -b
           xcrun simctl status_bar "$IPHONE_ID" override --time "9:41" --dataNetwork wifi --wifiMode active \
             --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
           mkdir -p "$GITHUB_WORKSPACE/shots"
           TEST_RUNNER_SHOTS_DIR="$GITHUB_WORKSPACE/shots" TEST_RUNNER_SHOTS_PREFIX=iphone \
-          xcodebuild test-without-building -project Ticked.xcodeproj -scheme Ticked \
+          xcodebuild test-without-building -project "$APP.xcodeproj" -scheme "$APP" \
             -destination "id=$IPHONE_ID" -derivedDataPath "$GITHUB_WORKSPACE/build/dd" \
             -resultBundlePath "$GITHUB_WORKSPACE/build/iphone.xcresult" 2>&1 | xcbeautify
 
       - name: Test on iPad, with screenshots
         working-directory: ios
+        timeout-minutes: 15
         run: |
+          xcrun simctl shutdown "$IPHONE_ID" || true
+          xcrun simctl boot "$IPAD_ID" || true
           xcrun simctl bootstatus "$IPAD_ID" -b
           xcrun simctl status_bar "$IPAD_ID" override --time "9:41" --dataNetwork wifi --wifiMode active \
             --wifiBars 3 --batteryState charged --batteryLevel 100 || true
           TEST_RUNNER_SHOTS_DIR="$GITHUB_WORKSPACE/shots" TEST_RUNNER_SHOTS_PREFIX=ipad \
-          xcodebuild test-without-building -project Ticked.xcodeproj -scheme Ticked \
+          xcodebuild test-without-building -project "$APP.xcodeproj" -scheme "$APP" \
             -destination "id=$IPAD_ID" -derivedDataPath "$GITHUB_WORKSPACE/build/dd" \
             -resultBundlePath "$GITHUB_WORKSPACE/build/ipad.xcresult" 2>&1 | xcbeautify
           ls -l "$GITHUB_WORKSPACE/shots"
@@ -152,7 +156,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: xcodeproj
-          path: ios/Ticked.xcodeproj
+          path: |
+            ios/*.xcodeproj
+            ios/*/Info.plist
           if-no-files-found: ignore
 
       - name: Upload test results
