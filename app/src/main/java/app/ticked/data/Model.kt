@@ -9,6 +9,7 @@ data class Section(val id: String, val title: String, val items: List<Item>)
 
 /**
  * A saved checklist. [color] indexes [ListColors]. A list keeps its sections in order, and each section keeps its items.
+ * [hideCompleted] is the run screen's "Hide completed" choice, remembered per list and kept across runs.
  */
 data class Checklist(
     val id: String,
@@ -17,6 +18,7 @@ data class Checklist(
     val color: Int,
     val style: ListStyle,
     val sections: List<Section>,
+    val hideCompleted: Boolean = false,
 ) {
     val itemCount: Int get() = sections.sumOf { it.items.size }
     fun allItemIds(): Set<String> = sections.flatMapTo(HashSet()) { s -> s.items.map { it.id } }

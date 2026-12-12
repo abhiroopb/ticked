@@ -66,6 +66,9 @@ object Ops {
             }
         })
 
+    /** Turns "Hide completed" on or off for one list. It stays with the list, so the next run opens the same way. */
+    fun setHideCompleted(d: AppData, listId: String, hide: Boolean): AppData = updateList(d, listId) { it.copy(hideCompleted = hide) }
+
     fun deleteList(d: AppData, listId: String): AppData =
         d.copy(lists = d.lists.filterNot { it.id == listId }, runs = d.runs.filterNot { it.listId == listId })
 

@@ -148,6 +148,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun discardRun(listId: String) { change { Ops.discardRun(it, listId) }; home() }
     fun finishRun(listId: String) { change { Ops.finishRun(it, listId, System.currentTimeMillis(), randomId()) }; home() }
     fun clearHistory() = change { Ops.clearHistory(it) }
+    fun setHideCompleted(listId: String, hide: Boolean) = change { Ops.setHideCompleted(it, listId, hide) }
 
     // ---- editing ----
 

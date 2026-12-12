@@ -35,6 +35,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -67,6 +69,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -86,6 +89,7 @@ import app.ticked.data.Item
 import app.ticked.data.ListStyle
 import app.ticked.data.Run
 import app.ticked.data.progressOf
+import app.ticked.logic.RunView
 import kotlinx.coroutines.delay
 
 /** Colours for one run screen: the list's own look, or black and signal yellow for the emergency list. */
@@ -128,7 +132,12 @@ fun RunScreen(list: Checklist, run: Run?, vm: AppViewModel) {
     val context = LocalContext.current
     val talkback = remember { context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true }
     var settled by remember { mutableStateOf(run.checked) }
-    LaunchedEffect(run.checked) { delay(650); settled = run.checked }
+    // With TalkBack on, a row ticked on this visit stays on screen, so "Hide completed" never takes away the focused row;
+    // ticks only leave the settled set (an untick or Untick everything). Rows ticked before the visit stay hidden.
+    LaunchedEffect(run.checked) { delay(650); settled = if (talkback) settled intersect run.checked else run.checked }
+    // "Hide completed" is remembered per list. Rows leave on the same beat as they would have sunk.
+    val hide = list.hideCompleted
+    val hidden = RunView.hiddenCount(list, settled)
 
     LaunchedEffect(p.complete) {
         if (p.complete) {
@@ -174,6 +183,11 @@ fun RunScreen(list: Checklist, run: Run?, vm: AppViewModel) {
                         Box {
                             IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "More", tint = look.fg) }
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(if (hide) "Show completed" else "Hide completed") },
+                                    leadingIcon = { Icon(if (hide) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, null) },
+                                    onClick = { menu = false; vm.setHideCompleted(list.id, !hide) },
+                                )
                                 DropdownMenuItem(text = { Text("Untick everything") }, onClick = { menu = false; vm.uncheckAll(list.id) })
                                 DropdownMenuItem(text = { Text("Edit this list") }, onClick = { menu = false; vm.open(Screen.Edit(list.id)) })
                                 DropdownMenuItem(text = { Text("Stop without saving") }, onClick = { menu = false; confirmDiscard = true })
@@ -205,20 +219,24 @@ fun RunScreen(list: Checklist, run: Run?, vm: AppViewModel) {
                     Spacer(Modifier.height(10.dp))
                     ProgressBar(p.fraction, if (p.complete) look.tickFill else look.accent, look.track, Modifier.fillMaxWidth(), height = if (emergency) 18.dp else 14.dp)
                     Spacer(Modifier.height(12.dp))
+                    if (hide && p.total > 0) {
+                        HiddenBar(hidden, look, big = emergency, onShow = { vm.setHideCompleted(list.id, false) })
+                        Spacer(Modifier.height(4.dp))
+                    }
                 }
             }
             var number = 0
             list.sections.forEach { section ->
                 val ids = section.items.map { it.id }
                 val doneHere = ids.count { it in run.checked }
+                val ordered = RunView.rows(section.items, settled, hideCompleted = hide, keepOrder = emergency || talkback)
                 val showHeader = section.title.isNotBlank() || list.sections.size > 1
-                if (showHeader && section.items.isNotEmpty()) {
+                // A group whose rows are all hidden drops its header too; the bar above counts what is hidden.
+                if (showHeader && ordered.isNotEmpty()) {
                     stickyHeader(key = "s:" + section.id) {
                         SectionHeader(section.title.ifBlank { "Other" }, doneHere, ids.size, look, emergency)
                     }
                 }
-                val ordered = if (emergency || talkback) section.items
-                else section.items.filter { it.id !in settled } + section.items.filter { it.id in settled }
                 val numbers = section.items.associate { it.id to ++number }
                 items(ordered, key = { "i:" + it.id }) { item ->
                     TickRow(
@@ -227,9 +245,16 @@ fun RunScreen(list: Checklist, run: Run?, vm: AppViewModel) {
                         number = if (emergency) numbers[item.id] else null,
                         look = look,
                         big = emergency,
-                        modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
+                        // Fades only play when a row comes or goes (hiding, showing, deletes); sinking is a move and slides.
+                        modifier = Modifier.animateItem(fadeInSpec = tween(220), fadeOutSpec = tween(220)),
                         onToggle = { toggle(item, section.items) },
                     )
+                }
+            }
+            // Also at the foot of the list, where the ticked rows would have sunk, unless nothing is left to scroll past.
+            if (hidden in 1 until p.total) {
+                item(key = "hidden-foot") {
+                    HiddenBar(hidden, look, big = emergency, onShow = { vm.setHideCompleted(list.id, false) }, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
                 }
             }
             if (p.total == 0) {
@@ -302,6 +327,38 @@ fun RunScreen(list: Checklist, run: Run?, vm: AppViewModel) {
             confirmButton = { TextButton(onClick = { confirmDiscard = false; vm.discardRun(list.id) }) { Text("Stop") } },
             dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep going") } },
         )
+    }
+}
+
+/**
+ * Shown while "Hide completed" is on: how many ticked rows are out of sight, and Show to bring them all back in one tap.
+ */
+@Composable
+private fun HiddenBar(hidden: Int, look: RunLook, big: Boolean, onShow: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(look.track)
+            .heightIn(min = if (big) 60.dp else 52.dp).padding(start = 16.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.VisibilityOff, null, tint = look.dim, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(
+            when (hidden) {
+                0 -> "Completed items hide as you tick"
+                1 -> "1 completed item hidden"
+                else -> "$hidden completed items hidden"
+            },
+            fontSize = if (big) 18.sp else 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = look.fg,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(
+            onClick = onShow,
+            modifier = Modifier.semantics { contentDescription = if (hidden == 0) "Turn off Hide completed" else "Show completed items" },
+        ) {
+            Text(if (hidden == 0) "Turn off" else "Show", fontSize = if (big) 18.sp else 16.sp, fontWeight = FontWeight.SemiBold, color = look.fg)
+        }
     }
 }
 

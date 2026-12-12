@@ -59,6 +59,7 @@ object Codec {
                         },
                     )
                 },
+                hideCompleted = l.optBoolean("hideCompleted", false),
             )
         }
         if (lists.isEmpty() && rawLists!!.length() > 0) throw NotABackup("This backup has no lists Ticked can read.")
@@ -95,6 +96,8 @@ object Codec {
     private fun listJson(l: Checklist) = JSONObject().apply {
         put("id", l.id); put("name", l.name); put("icon", l.icon); put("color", l.color)
         put("style", if (l.style == ListStyle.EMERGENCY) "emergency" else "normal")
+        // Written only when on, so a backup with nothing hidden stays byte for byte what older versions wrote.
+        if (l.hideCompleted) put("hideCompleted", true)
         put("sections", JSONArray().apply {
             l.sections.forEach { s ->
                 put(JSONObject().apply {
