@@ -14,7 +14,7 @@ So I built Ticked. It keeps the list and runs it. Start a run, tick things off, 
 
 ## What you get
 
-- **Reusable runs.** Start a list with an optional name and date. Finished items sink to the bottom of their group, so the next one is always under your thumb. Or turn on **Hide completed** in a list's menu to take them off the screen, with a count and a Show button to bring them back. Ticked remembers that choice for each list. Finish, and it's clean for next time.
+- **Reusable runs.** Start a list with an optional name and date. Finished items sink to the bottom of their group, so the next one is always under your thumb. Or turn on **Hide completed** in a list's menu to take them off the screen, with a count and a Show button to bring them back. Ticked remembers that choice for each list. The bar with the menu stays at the top while you scroll, with the list's name, count and progress, so the menu is always one tap away. Finish, and it's clean for next time.
 - **One red button.** Mark one list as your emergency plan. It gets a big button on the home screen and a shortcut on the app icon, and it opens as large numbered steps on black that never move around.
 - **Lists you can shape.** Groups, notes and links on items, drag to reorder, an icon and color per list, and undo when you delete something by mistake.
 - **Works offline.** Everything lives on your phone in one file, with no account to make.

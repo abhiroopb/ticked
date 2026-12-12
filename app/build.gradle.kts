@@ -12,8 +12,8 @@ android {
         applicationId = "app.ticked"
         minSdk = 29
         targetSdk = 36
-        versionCode = 10200
-        versionName = "1.2.0"
+        versionCode = 10201
+        versionName = "1.2.1"
         // Optional Dropbox backup: the app key of a Dropbox "App folder" app, read at build time. It is a public id
         // (PKCE needs no secret), but builds from this source carry none, so they show no Dropbox option.
         val dropboxKey = (System.getenv("TICKED_DROPBOX_APP_KEY") ?: "").trim()
